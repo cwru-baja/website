@@ -2,9 +2,12 @@
 # Without a rule an asset is served `max-age=0, must-revalidate`, which is right
 # for the HTML and wrong for everything below.
 
-# Content-hashed by the bundler: a changed file is a new URL.
-/_next/static/*
-  Cache-Control: public, max-age=31536000, immutable
+# Content-hashed by the bundler: a changed file is a new URL. Scripts and
+# stylesheets are immutable, one rule per file, added after the build by
+# scripts/static-headers.mjs (a splat rule here would also cache a 404 for a
+# year). Media would not fit Cloudflare's 100 rules, so it gets a day.
+/_next/static/media/*
+  Cache-Control: public, max-age=86400
 
 # The /car frames. Not hashed, and a re-render overwrites them in place, so they
 # are cached for a day, not for ever: long enough that scrolling never
