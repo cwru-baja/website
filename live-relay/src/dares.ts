@@ -24,15 +24,15 @@ import {
 //   GET /dares    { raised, updatedAt }. Public, cached at the edge.
 //   POST /dares   { password, raised }. The team password (LIVE_PUBLISH_TOKEN).
 //
-// The dare log: who dared whom. Blackbaud's "Other" box never reaches the
-// team, so /donate records the dare here instead.
+// The dare log: who dared whom, and who gave a plain gift (name and email,
+// no dares). Blackbaud passes neither to the team, so /donate records them here.
 //
 //   POST /dares/log        A DareRecord (state.ts). Public, 300 new dares an hour
 //                          per address. Sent on arrival and again, finished, when
 //                          Blackbaud's form says "donation success ready": a
 //                          signal, not proof of payment (the message carries no
 //                          gift and can be faked).
-//   POST /dares/log/list   { password }. The finished dares, newest first, for
+//   POST /dares/log/list   { password }. The finished entries, newest first, for
 //                          /dares/update. Unfinished ones stay in the table: most
 //                          are donors who looked and left.
 //

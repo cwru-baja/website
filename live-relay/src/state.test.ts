@@ -292,6 +292,8 @@ describe("parseDareRecord", () => {
       { ...good, members: [] },
       { ...good, members: ["ok", 3] },
       { ...good, dares: [] },
+      { ...good, members: [], dares: [], total: null, email: null },
+      { ...good, members: [], dares: [], total: 28 },
       { ...good, dares: [{ title: "Pie", count: 0, price: 7 }] },
       { ...good, dares: [{ title: "Pie", count: 1.5, price: 7 }] },
       { ...good, dares: [{ title: "", count: 1, price: 7 }] },
@@ -311,6 +313,24 @@ describe("parseDareRecord", () => {
     ]) {
       expect(parseDareRecord(bad)).toBeNull();
     }
+  });
+});
+
+describe("plain gifts from /donate", () => {
+  it("parse with no members and no dares, but need the email", () => {
+    const gift = {
+      id: "1b4e28ba-2fa1-41d2-883f-0016d3cca427",
+      key: "0123456789abcdef0123456789abcdef",
+      from: "Pat Lee",
+      email: "pat@case.edu",
+      members: [],
+      dares: [],
+      total: null,
+      message: null,
+      finished: true,
+    };
+    expect(parseDareRecord(gift)).toEqual(gift);
+    expect(parseDareRecord({ ...gift, email: null })).toBeNull();
   });
 });
 

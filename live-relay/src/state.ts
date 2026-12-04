@@ -196,8 +196,10 @@ export function parseRaisedUpdate(value: unknown): RaisedUpdate | null {
 // ---- Dare log ----------------------------------------------------------------
 //
 // /dares records who dared whom, since the Blackbaud form's "Other" box never
-// reaches the team. The browser that made the dare picks its id and a key; the
-// key is the only thing that can later mark that dare's form as finished.
+// reaches the team. /donate uses the same log for a plain gift: who it's from
+// and their email, with no members and no dares. The browser that made the
+// entry picks its id and a key; the key is the only thing that can later mark
+// its form as finished.
 // v2/src/lib/dareLog.ts mirrors these types.
 
 export const DARE_LIMITS = {
@@ -220,7 +222,7 @@ export const DARE_LIMITS = {
  */
 export const DARE_LOG_RATE: RateRule = { limit: 300, windowMs: 60 * 60_000 };
 
-/** One dare as the donor built it on /dares. */
+/** One dare as the donor built it on /dares, or a plain gift from /donate (no members, no dares). */
 export type DareDraft = {
   id: string;
   key: string;
@@ -319,13 +321,18 @@ export function parseDareRecord(value: unknown): DareRecord | null {
   const note = optionalField(message, (v) => cleanText(v, DARE_LIMITS.message));
   if (note === INVALID) return null;
 
-  if (!Array.isArray(members) || members.length === 0 || members.length > DARE_LIMITS.members) return null;
+  if (!Array.isArray(members) || members.length > DARE_LIMITS.members) return null;
   const who = members.map((m) => cleanText(m, DARE_LIMITS.member));
   if (!who.every((m) => m !== null)) return null;
 
-  if (!Array.isArray(dares) || dares.length === 0 || dares.length > DARE_LIMITS.dares) return null;
+  if (!Array.isArray(dares) || dares.length > DARE_LIMITS.dares) return null;
   const what = dares.map(parseDare);
   if (!what.every((d) => d !== null)) return null;
+
+  // A dare names both who and what; a plain gift names neither, and needs the
+  // email (pages that predate the email field only ever sent dares).
+  if ((who.length === 0) !== (what.length === 0)) return null;
+  if (who.length === 0 && (contact === null || total !== null)) return null;
 
   return { id, key, from: name, email: contact, members: who, dares: what, total, message: note, finished };
 }
