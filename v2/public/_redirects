@@ -1,0 +1,7 @@
+# Cloudflare static-asset redirects. Copied to out/ by `next build`.
+
+# The team stopped doing dares and only takes donations, so old /dares links
+# land on /donate. 302 so it can be undone: see DARES_ENABLED in
+# src/lib/daresEvent.ts. Exact paths only: /dares/update, the team's tool, stays.
+/dares   /donate 302
+/dares/  /donate 302

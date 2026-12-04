@@ -9,7 +9,7 @@ export const dynamic = "force-static";
 // when someone adds a page, not on their own, so a generated list would only
 // hide the decision. /lab and api/car-labels are dev-only (see next.config.ts)
 // and never reach the export.
-const ROUTES = ["/", "/car", "/team", "/competition", "/sponsors", "/support", "/donate", "/dares", "/contact"];
+const ROUTES = ["/", "/car", "/team", "/competition", "/sponsors", "/support", "/donate", "/contact"];
 
 // No lastModified: it would have to be the build time, which changes on every
 // deploy whether or not the page did, and a sitemap that cries wolf is worse

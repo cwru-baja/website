@@ -3,11 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import BlackbaudForm from "@/components/BlackbaudForm";
 import { readStashedDare } from "@/lib/dareLog";
 import { useDareRecord } from "@/lib/useDareRecord";
 
-// Records the dare from /dares while the donor fills in the form
-// (useDareRecord). It shows nothing when all is well: the form is the page.
+// The form, for a dare from /dares: records the dare while the donor fills it
+// in (useDareRecord). It adds nothing to the form when all is well.
 // It only speaks up when the dare would otherwise be lost: this tab can't find
 // it, or the gift went through but every save failed.
 const NOTICE =
@@ -19,29 +20,28 @@ export default function DareRecorder({ dareId }: { dareId: string }) {
   const [draft] = useState(() => readStashedDare(dareId));
   const { unsaved } = useDareRecord(draft);
 
-  if (!draft) {
-    return (
-      <p role="status" className={NOTICE}>
-        This tab lost track of your dare. Go{" "}
-        <Link href="/dares" className={LINK}>
-          back to the dares
-        </Link>{" "}
-        and press Donate again.
-      </p>
-    );
-  }
-
-  if (unsaved) {
-    return (
-      <p role="status" className={NOTICE}>
-        Thanks, {draft.from}! Your gift went through, but we couldn&rsquo;t reach our server, so{" "}
-        <a href="https://www.instagram.com/cwrubaja/" target="_blank" rel="noopener" className={LINK}>
-          DM your dare to @cwrubaja
-        </a>{" "}
-        and we&rsquo;ll make sure it happens.
-      </p>
-    );
-  }
-
-  return null;
+  return (
+    <>
+      {!draft ? (
+        <p role="status" className={NOTICE}>
+          This tab lost track of your dare. Go{" "}
+          <Link href="/dares" className={LINK}>
+            back to the dares
+          </Link>{" "}
+          and press Donate again.
+        </p>
+      ) : (
+        unsaved && (
+          <p role="status" className={NOTICE}>
+            Thanks, {draft.from}! Your gift went through, but we couldn&rsquo;t reach our server, so{" "}
+            <a href="https://www.instagram.com/cwrubaja/" target="_blank" rel="noopener" className={LINK}>
+              DM your dare to @cwrubaja
+            </a>{" "}
+            and we&rsquo;ll make sure it happens.
+          </p>
+        )
+      )}
+      <BlackbaudForm />
+    </>
+  );
 }

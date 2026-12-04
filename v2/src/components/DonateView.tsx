@@ -3,19 +3,21 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 
-import BlackbaudForm from "@/components/BlackbaudForm";
 import DareRecorder from "@/components/DareRecorder";
+import GiftDetails from "@/components/GiftDetails";
 
-// /donate is opened in a new tab from /support or /dares, so it is nothing but
-// the form: a white page (the form is white, so it has no card edge to sit in)
-// and a way back. The amount arrives in this page's query string, which
-// Blackbaud's loader reads itself (see BlackbaudForm.tsx).
+// /donate (from the nav, the Giving Tuesday bar, or /support in a new tab) is
+// nothing but the form: a white page (the form is white, so it has no card
+// edge to sit in) and a way back. An amount arrives in this page's query
+// string, which Blackbaud's loader reads itself (see BlackbaudForm.tsx).
 //
-// From /dares, ?dare= also carries the dare's id (never its contents: the
-// loader sends this URL to Blackbaud). It is read here, once: it decides the
-// Back link and mounts DareRecorder, which records the dare (silently). The query string
-// never changes while the page is open (no-op subscribe), and the static HTML
-// has none (empty server snapshot), so Back says /support until hydration.
+// Two flows, each owning the form and the record the team reads:
+// GiftDetails asks who the gift is from, then shows the form; from /dares,
+// ?dare= carries the dare's id (never its contents: the loader sends this URL
+// to Blackbaud) and DareRecorder records that dare. The id is read here, once:
+// it picks the flow and the Back link. The query string never changes while
+// the page is open (no-op subscribe), and the static HTML has none (empty
+// server snapshot), so the page starts as a gift until hydration.
 //
 // Width: Blackbaud caps its own content at ~730px and centres it, so a wider
 // iframe only adds white margin. 52rem minus the 2rem gutters is a 768px
@@ -44,8 +46,7 @@ export default function DonateView() {
 
       <main className="relative mx-auto max-w-[52rem] px-4 pt-2 pb-16 sm:px-8">
         <h1 className="sr-only">Donate to CWRU Baja SAE</h1>
-        {dareId && <DareRecorder dareId={dareId} />}
-        <BlackbaudForm />
+        {dareId ? <DareRecorder dareId={dareId} /> : <GiftDetails />}
       </main>
     </div>
   );

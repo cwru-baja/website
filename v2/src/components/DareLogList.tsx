@@ -3,38 +3,43 @@
 import { useState } from "react";
 
 import { formatUsd } from "@/lib/money";
-import { describeDareLine, type DareEntry } from "@/lib/dareLog";
+import { describeDareLine, isGift, type DareEntry } from "@/lib/dareLog";
 import { formatWhen } from "@/lib/formatWhen";
 import type { DareLog } from "@/lib/useDareLog";
 
-/** Each dare with its price: "Pie to the face! ×2 ($7 each) + …" */
-const dareText = (e: DareEntry) =>
-  e.dares
+/**
+ * One entry as the list and the CSV word it. A dare: each dare with its price
+ * ("Pie to the face! ×2 ($7 each) + …"), who it's for, and the total ("$28",
+ * "$28 + they name it", or "they name it"). A gift: "Donation", for no one, and
+ * an amount only Blackbaud knows.
+ */
+function describeEntry(e: DareEntry): { what: string; forWhom: string; total: string } {
+  if (isGift(e)) return { what: "Donation", forWhom: "", total: "see Blackbaud" };
+  const what = e.dares
     .map(
       (line) =>
         `${describeDareLine(line)} (${line.price === null ? "they name it" : `${formatUsd(line.price)} each`})`,
     )
     .join(" + ");
-
-/** "$28", "$28 + they name it" (some dares unpriced), or "they name it" (none priced). */
-const totalText = (e: DareEntry) => {
   const named = e.dares.some((d) => d.price === null);
-  if (e.total === null) return "they name it";
-  return named ? `${formatUsd(e.total)} + they name it` : formatUsd(e.total);
-};
+  const total =
+    e.total === null ? "they name it" : named ? `${formatUsd(e.total)} + they name it` : formatUsd(e.total);
+  return { what, forWhom: e.members.join(", "), total };
+}
 
 const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
 
 function toCsv(entries: DareEntry[]) {
   const rows = [["When", "From", "Email", "Dare", "For", "Total", "Note", "Finished form"]];
   for (const e of entries) {
+    const { what, forWhom, total } = describeEntry(e);
     rows.push([
       e.createdAt,
       e.from,
       e.email ?? "",
-      dareText(e),
-      e.members.join(", "),
-      totalText(e),
+      what,
+      forWhom,
+      total,
       e.message ?? "",
       e.completedAt,
     ]);
@@ -42,11 +47,11 @@ function toCsv(entries: DareEntry[]) {
   return rows.map((r) => r.map(csvCell).join(",")).join("\n");
 }
 
-/** "No finished dares yet", "1 dare", "3 dares" */
-const countText = (n: number) => (n === 0 ? "No finished dares yet" : `${n} ${n === 1 ? "dare" : "dares"}`);
+/** "Nothing finished yet", "1 entry", "3 entries" */
+const countText = (n: number) => (n === 0 ? "Nothing finished yet" : `${n} ${n === 1 ? "entry" : "entries"}`);
 
 /**
- * The finished dares, newest first, as useDareLog last loaded them (the relay
+ * The finished dares and gifts, newest first, as useDareLog last loaded them (the relay
  * leaves out the rest). "Finished" means Blackbaud's form showed its thank-you
  * on the donor's page: a strong hint they paid, not proof. Check against the total.
  */
@@ -69,11 +74,11 @@ export default function DareLogList({
   return (
     <section className="min-w-0" aria-labelledby="dare-log-heading">
       <h2 id="dare-log-heading" className="font-coolvetica text-xl tracking-wide text-white uppercase">
-        Dare log
+        Donor log
       </h2>
       <p className="mt-2 max-w-xl text-sm text-white/55">
-        Who dared whom, from the Donate button on /dares. Only dares whose donor reached Blackbaud&rsquo;s
-        thank-you page are listed; check gifts against the total before doing a dare.
+        Who gave through /donate, with their email, and who dared whom from /dares. Only donors who
+        reached Blackbaud&rsquo;s thank-you page are listed; check against Blackbaud before doing a dare.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -116,29 +121,32 @@ export default function DareLogList({
 
       {entries.length > 0 && (
         <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
-          {entries.map((e) => (
-            <li key={e.id} className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr_auto] sm:gap-6">
-              <span className="text-sm text-white/45 tabular-nums">{formatWhen(e.createdAt)}</span>
-              <div className="min-w-0">
-                <p className="break-words text-white">{dareText(e)}</p>
-                <p className="mt-0.5 break-words text-sm text-white/55">
-                  for {e.members.join(", ")} · from <span className="text-white">{e.from}</span>
-                  {e.email && (
-                    <>
-                      {" "}
-                      · <span className="select-all">{e.email}</span>
-                    </>
-                  )}
-                </p>
-                {e.message && (
-                  <p className="mt-2 border-l-2 border-white/15 pl-3 text-sm break-words text-white/70">
-                    {e.message}
+          {entries.map((e) => {
+            const { what, forWhom, total } = describeEntry(e);
+            return (
+              <li key={e.id} className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr_auto] sm:gap-6">
+                <span className="text-sm text-white/45 tabular-nums">{formatWhen(e.createdAt)}</span>
+                <div className="min-w-0">
+                  <p className="break-words text-white">{what}</p>
+                  <p className="mt-0.5 break-words text-sm text-white/55">
+                    {forWhom && `for ${forWhom} · `}from <span className="text-white">{e.from}</span>
+                    {e.email && (
+                      <>
+                        {" "}
+                        · <span className="select-all">{e.email}</span>
+                      </>
+                    )}
                   </p>
-                )}
-              </div>
-              <span className="font-satoshi text-white tabular-nums sm:text-right">{totalText(e)}</span>
-            </li>
-          ))}
+                  {e.message && (
+                    <p className="mt-2 border-l-2 border-white/15 pl-3 text-sm break-words text-white/70">
+                      {e.message}
+                    </p>
+                  )}
+                </div>
+                <span className="font-satoshi text-white tabular-nums sm:text-right">{total}</span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

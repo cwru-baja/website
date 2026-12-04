@@ -4,11 +4,13 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import DaresBar from "@/components/DaresBar";
+import DonateBar from "@/components/DonateBar";
 import MLogo from "@/components/MLogo";
-import { useDaresLive } from "@/lib/useDaresLive";
+import { DARES_ENABLED } from "@/lib/daresEvent";
 
-const links = [
+const navLinks = [
+  { label: "Donate", href: "/donate" },
+  ...(DARES_ENABLED ? [{ label: "Dares", href: "/dares" }] : []),
   { label: "Team", href: "/team" },
   { label: "Competition", href: "/competition" },
   { label: "Car", href: "/car" },
@@ -19,15 +21,11 @@ const links = [
 
 /**
  * The site's navbar, rendered once per route group (app/(site), app/(tools)).
- * `daresBar`: the "Dare us!" bar rides above it while the event is live. Pages
- * that size to the header (/car) read --nav-h, which grows while the bar shows
- * (globals.css).
+ * `donateBar`: the Giving Tuesday bar rides above it. Pages that size to the
+ * header (/car) read --nav-h, which grows while the bar shows (globals.css).
  */
-export default function Navbar({ daresBar }: { daresBar: boolean }) {
+export default function Navbar({ donateBar }: { donateBar: boolean }) {
   const pathname = usePathname();
-  const daresLive = useDaresLive();
-  // While the dares run they lead the nav.
-  const navLinks = daresLive ? [{ label: "Dares", href: "/dares" }, ...links] : links;
   const [scrolled, setScrolled] = useState(false);
   // The page the menu was opened on. Tying "open" to the path means any
   // navigation closes it, back and forward included, with no effect to sync.
@@ -83,9 +81,7 @@ export default function Navbar({ daresBar }: { daresBar: boolean }) {
           : "bg-white/[0.02] backdrop-blur-md border-white/5"
       }`}
     >
-      {daresBar && daresLive && (
-        <DaresBar />
-      )}
+      {donateBar && <DonateBar />}
       <div className="flex h-16 max-w-[1600px] items-center justify-between px-8 lg:px-16 xl:px-24 mx-auto">
         {/* Logo */}
         <Link href="/" className="inline-flex min-h-11 items-center hover:opacity-80">

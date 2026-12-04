@@ -412,27 +412,27 @@ html[data-car-dock]:not([data-car-dock~="below"]) [data-car-dock-spacer] {
   max-width: none !important;
 }
 
-/* DaresBar's stripe ends crawl like tape being pulled; off for reduced motion. */
-@keyframes dares-tape-crawl {
+/* DonateBar's stripe ends crawl like tape being pulled; off for reduced motion. */
+@keyframes donate-tape-crawl {
   to { transform: translateX(var(--tape-period)); }
 }
-.dares-tape-crawl {
-  animation: dares-tape-crawl 1.4s linear infinite;
+.donate-tape-crawl {
+  animation: donate-tape-crawl 1.4s linear infinite;
   /* Its own compositor layer, so a busy main thread (a page loading) can't
      stall it. */
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dares-tape-crawl { animation: none; }
+  .donate-tape-crawl { animation: none; }
 }
 
-/* The fixed header's height: the 4rem navbar, plus the 2.5rem dares bar while
+/* The fixed header's height: the 4rem navbar, plus the 2.5rem donate bar while
    it shows. :has() so the first paint already knows (the bar is in the static
    HTML), with no script and no shift on hydration. /car sizes its stage, frame
    and progress rail from this. */
 :root {
   --nav-h: 4rem;
 }
-:root:has([data-dares-bar]) {
+:root:has([data-donate-bar]) {
   --nav-h: 6.5rem;
 }

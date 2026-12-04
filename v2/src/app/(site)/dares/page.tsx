@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 export const metadata = {
   title: "Dare Us — CWRU Motorsports",
   description:
-    "Giving Tuesday: pick a CWRU Baja member and a dare, donate, and they do it. Open until Dec 3.",
+    "Giving Tuesday: pick a CWRU Baja member and a dare, donate, and they do it.",
   alternates: { canonical: "/dares" },
 };
 

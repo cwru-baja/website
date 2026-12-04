@@ -1,6 +1,8 @@
-// "Dare us!" runs until the end of Dec 3, 2026, Eastern (per @cwrubaja). The
-// site is a static export, so the switch happens in the browser (useDaresLive):
-// after this moment the bar disappears and /dares becomes an "it's over" page,
-// no rebuild needed. To end it early, move the date into the past.
-export const DARES_ENDS_AT = Date.parse("2026-12-04T00:00:00-05:00");
-export const DARES_END_LABEL = "Dec 3";
+// Whether "Dare us!" is on. It ran for Giving Tuesday until the end of
+// Dec 3, 2026; now the team only takes donations (the Giving Tuesday bar and
+// the nav's Donate link go to /donate).
+//
+// Read at build time, so the static HTML and the browser always agree. On, the
+// nav links /dares and /dares shows the board; off, /dares says they're closed.
+// Turning them back on also means deleting the /dares lines in public/_redirects.
+export const DARES_ENABLED = false;

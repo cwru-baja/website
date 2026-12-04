@@ -14,6 +14,9 @@ import { relayHttpUrl } from "@/lib/relay";
 //
 // The key, made with the dare, is what lets this browser (and only it) mark
 // that dare's form as finished.
+//
+// A plain gift from /donate (GiftDetails.tsx) uses the same log: who it's from
+// and their email, with no members, no dares and no total (isGift).
 
 // ---- Wire contract (mirror of live-relay/src/state.ts) ----------------------
 
@@ -34,6 +37,9 @@ export type DareDraft = {
 };
 
 export type DareLine = { title: string; count: number; price: number | null };
+
+/** A gift from /donate rather than a dare: it names no one and no dare. */
+export const isGift = (d: { members: string[] }) => d.members.length === 0;
 
 /** A finished dare, as /dares/update lists it. */
 export type DareEntry = Omit<DareDraft, "key" | "email"> & {

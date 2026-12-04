@@ -7,18 +7,16 @@ import PageContainer from "@/components/PageContainer";
 import PageTitle from "@/components/PageTitle";
 import RaisedMeter from "@/components/RaisedMeter";
 import { DARE_MEMBERS } from "@/lib/dares";
-import { useDaresLive } from "@/lib/useDaresLive";
+import { DARES_ENABLED } from "@/lib/daresEvent";
 
 export default function DaresContent() {
-  const live = useDaresLive();
-
   return (
     <>
       <header className="pt-36 pb-10 sm:pt-40 sm:pb-14">
         <PageContainer>
           <PageTitle lead="DARE" accent="US." />
           <p className="mt-8 max-w-2xl text-base leading-relaxed text-white/60 lg:text-lg">
-            {live ? (
+            {DARES_ENABLED ? (
               <>
                 Pick from {DARE_MEMBERS.length} of our members, choose a dare, and donate. Every
                 dollar funds the car, and whoever you picked has to do it.
@@ -37,7 +35,7 @@ export default function DaresContent() {
         </PageContainer>
       </header>
 
-      {live && (
+      {DARES_ENABLED && (
         <PageContainer>
           <DaresBoard />
         </PageContainer>

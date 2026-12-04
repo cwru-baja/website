@@ -5,8 +5,8 @@ import { LEADERSHIP_TIERS, type Leader } from "@/lib/team";
 
 // "Dare us!" - the Giving Tuesday 2026 fundraiser from @cwrubaja's Instagram:
 // a donor picks member(s) and a dare, gives the dare's price per person, and
-// the member does it. /dares is the board; the site-wide bar points to it.
-// When it runs is in daresEvent.ts, kept apart so the navbar can check it
+// the member does it. /dares is the board.
+// Whether it's on is in daresEvent.ts, kept apart so the navbar can check it
 // without pulling this member list into every page.
 
 export type Dare = {
