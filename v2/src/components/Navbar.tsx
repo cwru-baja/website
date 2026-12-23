@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 import DonateBar from "@/components/DonateBar";
 import MLogo from "@/components/MLogo";
-import { DARES_ENABLED } from "@/lib/daresEvent";
+import { DARES_ENABLED, GIVING_TUESDAY_BAR } from "@/lib/daresEvent";
 
 const navLinks = [
   { label: "Donate", href: "/donate" },
@@ -21,7 +21,8 @@ const navLinks = [
 
 /**
  * The site's navbar, rendered once per route group (app/(site), app/(tools)).
- * `donateBar`: the Giving Tuesday bar rides above it. Pages that size to the
+ * `donateBar`: the Giving Tuesday bar rides above it, while GIVING_TUESDAY_BAR
+ * (lib/daresEvent.ts) is on. Pages that size to the
  * header (/car) read --nav-h, which grows while the bar shows (globals.css).
  */
 export default function Navbar({ donateBar }: { donateBar: boolean }) {
@@ -81,7 +82,7 @@ export default function Navbar({ donateBar }: { donateBar: boolean }) {
           : "bg-white/[0.02] backdrop-blur-md border-white/5"
       }`}
     >
-      {donateBar && <DonateBar />}
+      {GIVING_TUESDAY_BAR && donateBar && <DonateBar />}
       <div className="flex h-16 max-w-[1600px] items-center justify-between px-8 lg:px-16 xl:px-24 mx-auto">
         {/* Logo */}
         <Link href="/" className="inline-flex min-h-11 items-center hover:opacity-80">
